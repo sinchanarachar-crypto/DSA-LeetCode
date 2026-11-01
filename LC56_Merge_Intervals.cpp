@@ -3,21 +3,25 @@ class Solution
 public:
     vector<vector<int>> merge(vector<vector<int>>& intervals)
     {
-        sort(intervals.begin(), intervals.end());
-        vector<vector<int>> output = {intervals[0]};
+        vector<vector<int>> mergeIntervals;
+        if(intervals.size() == 0) return mergeIntervals;
 
-        for(int i = 1; i < intervals.size(); i++)
+        sort(intervals.begin(), intervals.end());
+
+        vector<int> temp = intervals[0];
+
+        for(auto it : intervals)
         {
-            int s = intervals[i][0], e = intervals[i][1];
-            if(s <= output.back()[1])
-            {
-                output.back()[1] = max(output.back()[1], e);
-            }
+            if(it[0] <= temp[1])
+                temp[1] = max(it[1], temp[1]);
             else
             {
-                output.push_back({s, e});
+                mergeIntervals.push_back(temp);
+                temp = it;
             }
         }
-        return output;
+
+        mergeIntervals.push_back(temp);
+        return mergeIntervals;
     }
 };
