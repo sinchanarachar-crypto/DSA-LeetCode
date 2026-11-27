@@ -3,27 +3,27 @@ class Solution
 public:
     int largestRectangleArea(vector<int>& heights)
     {
+        stack<int> st;
         int maxArea = 0;
-        stack<pair<int,int>> st;
 
-        for (int i = 0; i < heights.size(); i++)
+        heights.push_back(0);
+        int n = heights.size();
+
+        for (int i = 0; i < n; ++i)
         {
-            int start = i;
-            while(!st.empty() && st.top().second > heights[i])
+            while (!st.empty() && heights[st.top()] > heights[i])
             {
-                auto[s , h] = st.top();
+                int height = heights[st.top()];
                 st.pop();
-                maxArea = max(maxArea, h * (i - s));
-                start = s;
+
+                int width = st.empty() ? i : i - st.top() - 1;
+                maxArea = max(maxArea, height * width);
+
             }
-            st.push({start, heights[i]});
+            st.push(i);
         }
-        while(!st.empty())
-        {
-            auto[s , h] = st.top();
-            st.pop();
-            maxArea = max(maxArea, h * (int)(heights.size() - s));
-        }
+
+        heights.pop_back();
         return maxArea;
     }
 };
