@@ -45,3 +45,37 @@ public:
         return st.empty();
     }
 };
+
+//MY OWN TRY
+class Solution
+{
+public:
+    bool isValid(string s)
+    {
+        if(s.length()%2 != 0 || s.length() == 0) return false;
+
+        stack<char> st;
+
+        for(int i = 0; s[i] != '\0'; i++)
+        {
+            if(s[i] == '(' || s[i] == '{' || s[i] == '[')
+                st.push(s[i]);
+
+            else
+            {
+                if( st.empty() ||
+                    (s[i] == ')' && st.top() != '(') ||
+                    (s[i] == ']' && st.top() != '[') ||
+                    (s[i] == '}' && st.top() != '{'))
+                    {
+                        return false;
+                    }
+                else 
+                    st.pop();
+            }
+        }
+        
+        return st.empty();
+
+    }
+};

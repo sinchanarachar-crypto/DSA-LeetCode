@@ -1,55 +1,113 @@
+//BRUTE FORCE
 class LRUCache
 {
 public:
-    list<int> dll; // stores keys in order of recency (front = most recent, back = least recent)
-    map<int, pair<list<int>::iterator, int>> cache; // key -> {iterator in dll, value}
-    int capacity;
+
+    vector<pair<int, int>> cache;
+    int n;
 
     LRUCache(int capacity)
     {
-        this->capacity = capacity;
+        n = capacity;
     }
-
-    void makeMostRecentlyUsed(int key)
-    {
-        dll.erase(cache[key].first);
-        dll.push_front(key);
-        cache[key].first = dll.begin();
-    }
-
+    
     int get(int key)
     {
-        if (!cache.count(key))
+        for(int i = 0; i < cache.size(); i++)
         {
-            return -1;
+            if(cache[i].first == key)
+            {
+                int val = cache[i].second;
+                pair<int, int> temp = cache[i];
+                cache.erase(cache.begin() + i);
+                cache.push_back(temp);
+                return val;
+            }
         }
-        makeMostRecentlyUsed(key);
-        return cache[key].second;
-    }
 
+        return -1;
+    }
+    
     void put(int key, int value)
     {
-        if (cache.count(key))
+        for(int i = 0; i < cache.size(); i++)
         {
-            cache[key].second = value;
-            makeMostRecentlyUsed(key);
+            if(cache[i].first == key)
+            {
+                cache.erase(cache.begin() + i);
+                cache.push_back({key, value});
+                return;
+            }
+        }
+        if(cache.size() == n)
+        {
+            cache.erase(cache.begin());
+            cache.push_back({key, value});
         }
         else
         {
-            dll.push_front(key);
-            cache[key] = {dll.begin(), value};
-            capacity--;
+            cache.push_back({key, value});
         }
 
-        if (capacity < 0)
-        {
-            cache.erase(dll.back());
-            dll.pop_back();
-            capacity++;
-        }
+
     }
 };
 
+//OPTIMAL
+class LRUCache 
+{
+public:
+
+    list<int> dll;
+    map<int, pair<list<int>::iterator, int>> mp;
+    int n;
+    LRUCache(int capacity) 
+    {
+        n = capacity;
+    }
+    
+    void makeRecentlyUsed(int key)
+    {
+        dll.erase(mp[key].first);
+        dll.push_front(key);
+        mp[key].first = dll.begin();
+    }
+
+    int get(int key) 
+    {
+        if(mp.find(key) == mp.end())
+            return -1;
+
+        makeRecentlyUsed(key);
+
+        return mp[key].second;
+    }
+    
+    void put(int key, int value) 
+    {
+        if(mp.find(key) != mp.end())
+        {
+            mp[key].second = value;
+
+            makeRecentlyUsed(key);
+        }
+
+        else
+        {
+            dll.push_front(key);
+            mp[key] = {dll.begin(), value};
+            n--;
+        }
+
+        if(n < 0)
+        {
+            int key_to_delete = dll.back();
+            mp.erase(key_to_delete);
+            dll.pop_back();
+            n++;
+        }
+    }
+};
 
 /**
  * Your LRUCache object will be instantiated and called as such:
